@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Биомеханика прямохождения — 3 разноуровневых задания</title>
+  <style>
+    :root{
+      --bg:#050607;
+      --grid:rgba(255,255,255,.10);
+      --green:#2eea77;
+      --green2:#19b85a;
+      --text:#eafff0;
+      --muted:rgba(234,255,240,.78);
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; color:var(--text); }
+
+    body{
+      background:
+        radial-gradient(ellipse at top left, rgba(46,234,119,.30) 0%, rgba(46,234,119,0) 45%),
+        radial-gradient(ellipse at top right, rgba(46,234,119,.22) 0%, rgba(46,234,119,0) 45%),
+        radial-gradient(ellipse at bottom left, rgba(46,234,119,.18) 0%, rgba(46,234,119,0) 50%),
+        radial-gradient(ellipse at bottom right, rgba(46,234,119,.26) 0%, rgba(46,234,119,0) 50%),
+        linear-gradient(var(--bg), var(--bg));
+      overflow-x:hidden;
+    }
+    body::before{
+      content:"";
+      position:fixed; inset:0;
+      background:
+        repeating-linear-gradient(to right, var(--grid) 0px, var(--grid) 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 32px),
+        repeating-linear-gradient(to bottom, var(--grid) 0px, var(--grid) 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 32px);
+      opacity:.45;
+      pointer-events:none;
+    }
+
+    header{
+      position:sticky; top:0; z-index:2;
+      padding:14px 16px;
+      background:linear-gradient(to bottom, rgba(0,0,0,.65), rgba(0,0,0,.15));
+      backdrop-filter: blur(6px);
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .wrap{ max-width:1050px; margin:0 auto; padding:0 10px; }
+    h1{ margin:0; font-size:18px; font-weight:1000; text-shadow:0 8px 18px rgba(0,0,0,.55); }
+    .sub{ margin-top:6px; color:var(--muted); font-size:13px; display:flex; gap:10px; flex-wrap:wrap; }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px; border-radius:999px;
+      background:rgba(46,234,119,.12);
+      border:1px solid rgba(46,234,119,.22);
+      box-shadow:0 10px 22px rgba(0,0,0,.35);
+      font-weight:800;
+    }
+    .dot{ width:9px; height:9px; border-radius:50%; background:var(--green); box-shadow:0 0 18px rgba(46,234,119,.75); }
+
+    main{ padding:18px 0 36px; }
+    .grid{ display:grid; grid-template-columns:1fr; gap:14px; }
+    .card{
+      border-radius:18px;
+      background:linear-gradient(180deg, rgba(10,64,34,.86), rgba(6,30,18,.86));
+      border:1px solid rgba(46,234,119,.26);
+      box-shadow: 0 22px 50px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);
+      padding:14px 14px 16px;
+      position:relative;
+      overflow:hidden;
+    }
+    .card::before{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        radial-gradient(ellipse at top left, rgba(46,234,119,.18), rgba(46,234,119,0) 52%),
+        radial-gradient(ellipse at bottom right, rgba(46,234,119,.12), rgba(46,234,119,0) 58%);
+      pointer-events:none;
+      opacity:.9;
+    }
+    .card > *{ position:relative; }
+
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+    .title{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:0 0 10px; }
+    .lvl{
+      font-weight:1000;
+      padding:6px 10px; border-radius:999px;
+      background:rgba(0,0,0,.22);
+      border:1px solid rgba(255,255,255,.12);
+      font-size:12px;
+    }
+    .points{
+      font-weight:1000;
+      padding:6px 10px; border-radius:999px;
+      background:rgba(46,234,119,.12);
+      border:1px solid rgba(46,234,119,.22);
+      font-size:12px;
+    }
+    .q{ margin:10px 0 10px; font-weight:950; font-size:14px; color:rgba(234,255,240,.95); }
+    .opt{ display:flex; gap:10px; flex-wrap:wrap; margin:8px 0; }
+
+    label{
+      display:flex; gap:8px; align-items:flex-start;
+      padding:10px 10px;
+      border-radius:14px;
+      background:rgba(0,0,0,.22);
+      border:1px solid rgba(255,255,255,.12);
+      cursor:pointer;
+      flex:1;
+      min-width:240px;
+    }
+    input[type="radio"]{ margin-top:3px; accent-color: var(--green); }
+
+    select, input[type="text"]{
+      width:100%;
+      padding:10px 10px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(0,0,0,.22);
+      color:var(--text);
+      font-weight:900;
+      outline:none;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,.35);
+    }
+
+    .btn{
+      border:none; cursor:pointer;
+      padding:10px 12px;
+      border-radius:14px;
+      font-weight:1000;
+      color:var(--text);
+      background:rgba(46,234,119,.14);
+      border:1px solid rgba(46,234,119,.32);
+      box-shadow:0 14px 28px rgba(0,0,0,.35);
+      white-space:nowrap;
+    }
+    .btn.primary{
+      background:linear-gradient(180deg, rgba(46,234,119,.82), rgba(25,184,90,.80));
+      border:1px solid rgba(0,0,0,.30);
+      color:#062012;
+    }
+    .btn:disabled{ opacity:.45; cursor:not-allowed; }
+
+    .status{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      background:rgba(0,0,0,.22);
+      border:1px solid rgba(255,255,255,.12);
+      color:rgba(234,255,240,.88);
+      font-weight:900;
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    }
+    .status small{ color:rgba(234,255,240,.72); font-weight:800; }
+
+    .overlay{
+      position:fixed; inset:0;
+      display:none;
+      align-items:center; justify-content:center;
+      z-index:20;
+      padding:18px;
+    }
+    .overlay.show{ display:flex; }
+    .result-card{
+      width:min(720px, 100%);
+      border-radius:20px;
+      padding:16px 16px 18px;
+      background:rgba(0,0,0,.62);
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow:0 28px 60px rgba(0,0,0,.70);
+      backdrop-filter: blur(10px);
+    }
+    .result-title{ margin:0 0 10px; font-size:18px; font-weight:1100; }
+    .score-big{
+      font-size:52px; font-weight:1200;
+      margin:6px 0 10px;
+      text-shadow:0 18px 40px rgba(0,0,0,.65);
+    }
+    .hintline{ margin:0 0 12px; color:rgba(234,255,240,.85); font-weight:800; }
+    .legend{ display:flex; gap:10px; flex-wrap:wrap; }
+    .tag{
+      padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.08);
+      font-weight:900;
+    }
+
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:18px;
+      transform:translateX(-50%);
+      background:rgba(0,0,0,.65);
+      border:1px solid rgba(46,234,119,.25);
+      padding:10px 12px;
+      border-radius:14px;
+      color:rgba(234,255,240,.92);
+      font-weight:900;
+      box-shadow:0 18px 40px rgba(0,0,0,.55);
+      opacity:0;
+      pointer-events:none;
+      transition:opacity .2s ease, transform .2s ease;
+      z-index:30;
+    }
+    .toast.show{ opacity:1; transform:translateX(-50%) translateY(-2px); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Биомеханика движения человека при прямохождении — 3 разноуровневых задания</h1>
+      <div class="sub">
+        <span class="pill"><span class="dot"></span> Проверка по кнопке • баллы считаются автоматически</span>
+        <span class="pill"><span class="dot"></span> Итог: &lt;3 красный • 3–6 жёлтый • 7–10 зелёный</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+
+      <section class="card" id="task1">
+        <div class="row">
+          <div class="title">
+            <span class="lvl">Уровень 1</span>
+            <span class="points">Макс: 3 балла</span>
+          </div>
+          <button class="btn primary" id="check1">Проверить задание 1</button>
+        </div>
+
+        <p class="q">1) Что относится к приспособлениям человека к прямохождению?</p>
+        <div class="opt">
+          <label><input type="radio" name="t1q1" value="a"> S-образные изгибы позвоночника</label>
+          <label><input type="radio" name="t1q1" value="b"> Хватательная стопа с противопоставленным большим пальцем</label>
+          <label><input type="radio" name="t1q1" value="c"> Отсутствие изгибов позвоночника</label>
+        </div>
+
+        <p class="q">2) Какая структура помогает амортизировать при ходьбе?</p>
+        <div class="opt">
+          <label><input type="radio" name="t1q2" value="a"> Свод стопы</label>
+          <label><input type="radio" name="t1q2" value="b"> Жевательные гребни черепа</label>
+          <label><input type="radio" name="t1q2" value="c"> Удлинение рук</label>
+        </div>
+
+        <p class="q">3) По принципу рычага в движении человека работают…</p>
+        <div class="opt">
+          <label><input type="radio" name="t1q3" value="a"> Кости туловища и конечностей вместе с мышцами</label>
+          <label><input type="radio" name="t1q3" value="b"> Альвеолы лёгких</label>
+          <label><input type="radio" name="t1q3" value="c"> Нейроны</label>
+        </div>
+
+        <div class="status" id="status1">
+          <div>Баллы за задание 1: <span id="score1">0</span> / 3</div>
+          <small id="lock1">Не проверено</small>
+        </div>
+      </section>
+
+      <section class="card" id="task2">
+        <div class="row">
+          <div class="title">
+            <span class="lvl">Уровень 2</span>
+            <span class="points">Макс: 3 балла</span>
+          </div>
+          <button class="btn primary" id="check2">Проверить задание 2</button>
+        </div>
+
+        <p class="q">Соотнесите признак и его значение при прямохождении:</p>
+
+        <div style="display:grid; gap:10px;">
+          <div>
+            <div style="font-weight:950; margin-bottom:6px;">A) S-образный позвоночник</div>
+            <select id="t2a">
+              <option value="">— выбрать —</option>
+              <option value="1">Амортизирует вертикальную нагрузку при ходьбе</option>
+              <option value="2">Увеличивает хватательную функцию стопы</option>
+              <option value="3">Упрощает жевание за счёт гребней</option>
+            </select>
+          </div>
+
+          <div>
+            <div style="font-weight:950; margin-bottom:6px;">B) Свод стопы</div>
+            <select id="t2b">
+              <option value="">— выбрать —</option>
+              <option value="1">Амортизирует и помогает длительно ходить без пережатия сосудов</option>
+              <option value="2">Снижает подвижность кисти</option>
+              <option value="3">Перемещает затылочное отверстие вперёд</option>
+            </select>
+          </div>
+
+          <div>
+            <div style="font-weight:950; margin-bottom:6px;">C) Ноги длиннее и сильнее рук</div>
+            <select id="t2c">
+              <option value="">— выбрать —</option>
+              <option value="1">Ноги выдерживают массу тела и переносимые грузы</option>
+              <option value="2">Руки становятся основными органами опоры</option>
+              <option value="3">Грудная клетка становится уже и глубже</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="status" id="status2">
+          <div>Баллы за задание 2: <span id="score2">0</span> / 3</div>
+          <small id="lock2">Не проверено</small>
+        </div>
+      </section>
+
+      <section class="card" id="task3">
+        <div class="row">
+          <div class="title">
+            <span class="lvl">Уровень 3</span>
+            <span class="points">Макс: 4 балла</span>
+          </div>
+          <button class="btn primary" id="check3">Проверить задание 3</button>
+        </div>
+
+        <p class="q">Впишите краткие ответы:</p>
+
+        <div style="display:grid; gap:10px;">
+          <div>
+            <div style="font-weight:950; margin-bottom:6px;">1) Тело, вращающееся вокруг неподвижной опоры, называется…</div>
+            <input id="t3a" type="text" placeholder="Ответ"/>
+          </div>
+
+          <div>
+            <div style="font-weight:950; margin-bottom:6px;">2) В черепе человека смещено назад …</div>
+            <input id="t3b" type="text" placeholder="Ответ"/>
+          </div>
+
+          <div>
+            <div style="font-weight:950; margin-bottom:6px;">3) Грудная клетка у человека стала более … (одно слово)</div>
+            <input id="t3c" type="text" placeholder="Ответ"/>
+          </div>
+
+          <div>
+            <div style="font-weight:950; margin-bottom:6px;">4) Какой отдел черепа у человека больше лицевого?</div>
+            <input id="t3d" type="text" placeholder="Ответ"/>
+          </div>
+        </div>
+
+        <div class="status" id="status3">
+          <div>Баллы за задание 3: <span id="score3">0</span> / 4</div>
+          <small id="lock3">Не проверено</small>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="row">
+          <div class="title">
+            <span class="lvl">Итог</span>
+            <span class="points">Максимум: 10 баллов</span>
+          </div>
+          <button class="btn primary" id="finishBtn">Показать итоговый балл</button>
+        </div>
+        <div class="status">
+          <div>Текущий общий балл: <span id="totalScore">0</span> / 10</div>
+          <small id="checkedCount">Проверено заданий: 0 / 3</small>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <div id="overlay" class="overlay" aria-hidden="true">
+    <div class="result-card" id="resultCard">
+      <p class="result-title">Результат</p>
+      <div class="score-big"><span id="finalScore">0</span> / 10</div>
+      <p class="hintline" id="finalText">—</p>
+      <div class="legend">
+        <span class="tag" style="background:rgba(255,0,0,.18);">0–2: нужно повторить</span>
+        <span class="tag" style="background:rgba(255,215,0,.18);">3–6: неплохо</span>
+        <span class="tag" style="background:rgba(0,255,120,.18);">7–10: отлично</span>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; margin-top:14px;">
+        <button class="btn" id="closeOverlay">Закрыть</button>
+        <button class="btn" id="resetAll">Сбросить всё</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Готово</div>
+
+  <script>
+    const toast = document.getElementById('toast');
+    function showToast(msg){
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    const state = {
+      t1: {score:0, checked:false},
+      t2: {score:0, checked:false},
+      t3: {score:0, checked:false},
+    };
+
+    function normalize(s){
+      return (s || "")
+        .trim()
+        .toLowerCase()
+        .replaceAll("ё","е")
+        .replace(/\s+/g," ");
+    }
+
+    function updateTotals(){
+      const total = state.t1.score + state.t2.score + state.t3.score;
+      document.getElementById('totalScore').textContent = total;
+      const checked = [state.t1.checked, state.t2.checked, state.t3.checked].filter(Boolean).length;
+      document.getElementById('checkedCount').textContent = `Проверено заданий: ${checked} / 3`;
+      return {total, checked};
+    }
+
+    // Task 1
+    document.getElementById('check1').addEventListener('click', () => {
+      if(state.t1.checked){ showToast("Задание 1 уже проверено."); return; }
+      let s = 0;
+      const a1 = document.querySelector('input[name="t1q1"]:checked')?.value;
+      const a2 = document.querySelector('input[name="t1q2"]:checked')?.value;
+      const a3 = document.querySelector('input[name="t1q3"]:checked')?.value;
+      if(a1 === "a") s += 1;
+      if(a2 === "a") s += 1;
+      if(a3 === "a") s += 1;
+      state.t1.score = s; state.t1.checked = true;
+      document.getElementById('score1').textContent = s;
+      document.getElementById('lock1').textContent = "Проверено";
+      document.getElementById('check1').disabled = true;
+      showToast(`Задание 1: ${s}/3`);
+      updateTotals();
+    });
+
+    // Task 2
+    document.getElementById('check2').addEventListener('click', () => {
+      if(state.t2.checked){ showToast("Задание 2 уже проверено."); return; }
+      let s = 0;
+      if(document.getElementById('t2a').value === "1") s += 1;
+      if(document.getElementById('t2b').value === "1") s += 1;
+      if(document.getElementById('t2c').value === "1") s += 1;
+      state.t2.score = s; state.t2.checked = true;
+      document.getElementById('score2').textContent = s;
+      document.getElementById('lock2').textContent = "Проверено";
+      document.getElementById('check2').disabled = true;
+      showToast(`Задание 2: ${s}/3`);
+      updateTotals();
+    });
+
+    // Task 3
+    document.getElementById('check3').addEventListener('click', () => {
+      if(state.t3.checked){ showToast("Задание 3 уже проверено."); return; }
+      let s = 0;
+      const a = normalize(document.getElementById('t3a').value);
+      const b = normalize(document.getElementById('t3b').value);
+      const c = normalize(document.getElementById('t3c').value);
+      const d = normalize(document.getElementById('t3d').value);
+
+      if(a === "рычаг" || a === "рычаги") s += 1;
+      if(b === "затылочное отверстие" || b === "большое затылочное отверстие") s += 1;
+      if(c === "плоская" || c === "уплощенная" || c === "приплюснутая") s += 1;
+      if(d === "мозговой отдел" || d === "мозговой" || d === "мозговая часть") s += 1;
+
+      state.t3.score = s; state.t3.checked = true;
+      document.getElementById('score3').textContent = s;
+      document.getElementById('lock3').textContent = "Проверено";
+      document.getElementById('check3').disabled = true;
+
+      showToast(`Задание 3: ${s}/4`);
+      const {checked} = updateTotals();
+      if(checked === 3) showToast("Все задания проверены. Нажми «Показать итоговый балл».");
+    });
+
+    // Final
+    const overlay = document.getElementById('overlay');
+    const finishBtn = document.getElementById('finishBtn');
+    const closeOverlay = document.getElementById('closeOverlay');
+    const resetAll = document.getElementById('resetAll');
+
+    function applyResultBackground(total){
+      if(total < 3) overlay.style.background = "rgba(255,0,0,.18)";
+      else if(total <= 6) overlay.style.background = "rgba(255,215,0,.18)";
+      else overlay.style.background = "rgba(0,255,120,.18)";
+    }
+    function resultText(total){
+      if(total < 3) return "Пока сложно. Повтори признаки прямохождения и примеры рычагов.";
+      if(total <= 6) return "Неплохо! Закрепи различия человека и приматов и роль стопы/позвоночника.";
+      return "Отлично! Ты уверенно понимаешь биомеханику прямохождения.";
+    }
+
+    finishBtn.addEventListener('click', () => {
+      const {total, checked} = updateTotals();
+      if(checked < 3){ showToast("Сначала проверь все 3 задания."); return; }
+      document.getElementById('finalScore').textContent = total;
+      document.getElementById('finalText').textContent = resultText(total);
+      applyResultBackground(total);
+      overlay.classList.add('show');
+      overlay.setAttribute('aria-hidden','false');
+    });
+
+    closeOverlay.addEventListener('click', () => {
+      overlay.classList.remove('show');
+      overlay.setAttribute('aria-hidden','true');
+    });
+    overlay.addEventListener('click', (e) => {
+      if(e.target === overlay){
+        overlay.classList.remove('show');
+        overlay.setAttribute('aria-hidden','true');
+      }
+    });
+    resetAll.addEventListener('click', () => location.reload());
+
+    updateTotals();
+  </script>
+</body>
+</html>
